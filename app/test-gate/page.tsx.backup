@@ -1,0 +1,61 @@
+'use client';
+import { useState } from 'react';
+
+export default function TestGate() {
+  const [text, setText] = useState('');
+  const [result, setResult] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+
+  const testGate = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch('/api/gatekeeper', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          intentText: text,
+          title: "Vandal Armada Entry"
+        }),
+      });
+      const data = await response.json();
+      setResult(data);
+    } catch (err) {
+      setResult({ status: 'ERROR', message: 'Connection failed' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="p-10 bg-black min-h-screen text-red-600 font-mono">
+      <div className="max-w-2xl mx-auto border-2 border-red-900 p-8 bg-zinc-950 shadow-[0_0_20px_rgba(153,0,0,0.3)]">
+        <h1 className="text-4xl mb-2 font-bold uppercase tracking-tighter">ShiftFrame // The Gate</h1>
+        <p className="text-zinc-500 mb-8 border-b border-zinc-800 pb-4">AUTHENTICATED AS: JAKE_COOPER</p>
+        
+        <label className="block text-xs uppercase mb-2 text-zinc-400">Input Creative Intent</label>
+        <textarea 
+          className="w-full bg-black border border-zinc-800 p-4 text-white mb-6 focus:border-red-600 outline-none transition-all h-32"
+          placeholder="Describe your vision..."
+          onChange={(e) => setText(e.target.value)}
+        />
+
+        <button 
+          onClick={testGate}
+          disabled={loading}
+          className="w-full bg-red-800 text-white py-4 hover:bg-red-600 transition-all font-bold uppercase tracking-widest disabled:opacity-50"
+        >
+          {loading ? 'Processing...' : 'Engage Gatekeeper'}
+        </button>
+
+        {result && (
+          <div className={`mt-8 p-4 border ${result.status === 'STRIKE' ? 'border-red-600 bg-red-950/20' : 'border-green-600 bg-green-950/20'}`}>
+            <p className="text-xs mb-2 opacity-50 uppercase tracking-widest">// System Response:</p>
+            <pre className={`text-sm whitespace-pre-wrap ${result.status === 'STRIKE' ? 'text-red-400' : 'text-green-400'}`}>
+              {JSON.stringify(result, null, 2)}
+            </pre>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,55 @@
+// This is your full Prisma schema file
+// It defines the "blueprint" for your creative universe
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  // URL is now handled in prisma.config.ts for Prisma 7
+}
+
+// ---------------------------------------------------------
+// USER & CORE MODELS
+// ---------------------------------------------------------
+
+model User {
+  id        String   @id @default(cuid())
+  name      String?  @default("Jake Cooper")
+  email     String?  @unique
+  image     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations to your creative output
+  projects  Project[]
+  strikes   IntegrityLedger[]
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  title       String   @default("New Creation")
+  vibe        String   @default("cyber")
+  contentUrl  String?  // Storage link for the uploaded image
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ---------------------------------------------------------
+// THE STEEL GATE: INTEGRITY LEDGER
+// ---------------------------------------------------------
+
+model IntegrityLedger {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  
+  violation   String   // Specific terms like "clout" or "toxic"
+  intentText  String   // The full mission description that failed the gate
+  
+  createdAt   DateTime @default(now())
+  isRedeemed  Boolean  @default(false) // Tracks if the user cleared the strike
+}
